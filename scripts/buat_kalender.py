@@ -22,10 +22,16 @@ WAKTU = [
 ]
 
 HARI_BESAR = {
-    (1, 10): "Hari Asyura (perkiraan)",
-    (8, 15): "Nisfu Sya'ban (perkiraan)",
-    (9, 1): "Awal Ramadan (perkiraan – ikuti sidang isbat)",
-    (12, 9): "Hari Arafah (perkiraan)",
+    (1, 1): "Tahun Baru Islam",
+    (1, 10): "Hari Asyura",
+    (3, 12): "Maulid Nabi Muhammad SAW",
+    (7, 27): "Isra Mikraj",
+    (8, 15): "Nisfu Sya'ban",
+    (9, 1): "Awal Ramadan",
+    (9, 17): "Nuzulul Qur'an",
+    (10, 1): "Idulfitri",
+    (12, 9): "Hari Arafah",
+    (12, 10): "Iduladha",
 }
 
 peringatan = []
@@ -58,6 +64,14 @@ def ambil_jadwal(th, bl):
 def ambil_hijriah(tgl):
     h = ambil_json(f"https://api.myquran.com/v3/cal/hijr/{tgl.isoformat()}")["data"]["hijr"]
     return h["day"], h["month"], h["monthName"], h["year"]
+
+
+def judul_hari_besar(h_bulan, h_hari, h_ket):
+    """Nama hari besar; diberi label perkiraan kecuali bulannya sudah diikhbarkan LF PBNU."""
+    nama = HARI_BESAR.get((h_bulan, h_hari))
+    if nama is None or h_ket == KET_IKHBAR:
+        return nama
+    return nama + (" (perkiraan – menunggu ikhbar LF PBNU)" if (h_bulan, h_hari) == (9, 1) else " (perkiraan)")
 
 
 def muat_awal_bulan():
@@ -184,8 +198,9 @@ def main():
                 acara += acara_seharian(f"{tgl_str}-puasa", f"🌙 {puasa}", tgl,
                                         "Pengingat puasa sunnah. Jangan lupa sahur.", True)
 
-            if (h_bulan, h_hari) in HARI_BESAR:
-                acara += acara_seharian(f"{tgl_str}-haribesar", f"⭐ {HARI_BESAR[(h_bulan, h_hari)]}", tgl)
+            hari_besar = judul_hari_besar(h_bulan, h_hari, h_ket)
+            if hari_besar:
+                acara += acara_seharian(f"{tgl_str}-haribesar", f"⭐ {hari_besar}", tgl)
 
             for i, item in enumerate(libur.get(tgl_str, [])):
                 ikon = "🏖️ Cuti Bersama" if item["type"] == "Cuti Bersama" else "🇮🇩 Libur"
