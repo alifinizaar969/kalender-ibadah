@@ -4,6 +4,12 @@ on:
   schedule:
     - cron: "23 17 * * 0"   # tiap Senin dini hari, sekitar 00.23 WIB
   workflow_dispatch:
+  push:
+    # Koreksi ikhbar langsung memperbarui ibadah.ics. Commit bot hanya mengubah ibadah.ics, jadi tidak memicu ulang.
+    branches: [main]
+    paths:
+      - data/awal-bulan-nu.json
+      - scripts/buat_kalender.py
 
 permissions:
   contents: write

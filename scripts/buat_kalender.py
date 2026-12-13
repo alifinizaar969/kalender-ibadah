@@ -5,6 +5,10 @@ KOTA_ID = "289dff07669d7a23de0ef88d2f7129e7"  # KAB. SLEMAN
 JUMLAH_BULAN = 2
 NTFY_TOPIC = os.environ.get("NTFY_TOPIC", "")
 FILE_OUTPUT = "ibadah.ics"
+FILE_AWAL_BULAN = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data", "awal-bulan-nu.json")
+KET_IKHBAR = "Tanggal Hijriah versi NU (LF PBNU)."
+KET_PERKIRAAN = "Tanggal Hijriah perkiraan hisab imkanur rukyat, menunggu ikhbar LF PBNU."
+KET_MYQURAN = "Tanggal Hijriah hasil hisab (perkiraan)."
 
 WAKTU = [
     ("imsak", "Imsak", False),
@@ -54,6 +58,46 @@ def ambil_jadwal(th, bl):
 def ambil_hijriah(tgl):
     h = ambil_json(f"https://api.myquran.com/v3/cal/hijr/{tgl.isoformat()}")["data"]["hijr"]
     return h["day"], h["month"], h["monthName"], h["year"]
+
+
+def muat_awal_bulan():
+    """Baris awal bulan NU, atau None bila file hilang/rusak (bulan harus berurutan, jarak 29-30 hari)."""
+    try:
+        with open(FILE_AWAL_BULAN, encoding="utf-8") as f:
+            baris = json.load(f)["bulan"]
+        hasil, sebelum = [], None
+        for b in baris:
+            awal = date.fromisoformat(b["awal"])
+            if not (1 <= b["bulan"] <= 12) or b["status"] not in ("ikhbar", "perkiraan") or not b["nama"]:
+                raise ValueError(f"baris {b} tidak sah")
+            if sebelum:
+                bulan_lanjut = sebelum["bulan"] % 12 + 1
+                tahun_lanjut = sebelum["tahun"] + (1 if sebelum["bulan"] == 12 else 0)
+                if (b["bulan"], b["tahun"]) != (bulan_lanjut, tahun_lanjut) or (awal - sebelum["tgl"]).days not in (29, 30):
+                    raise ValueError(f"urutan {b['nama']} {b['tahun']} tidak sah")
+            sebelum = {**b, "tgl": awal}
+            hasil.append(sebelum)
+        if not hasil:
+            raise ValueError("daftar kosong")
+        return hasil
+    except Exception as e:
+        peringatan.append(f"data/awal-bulan-nu.json hilang/rusak ({e}); tanggal Hijriah memakai MyQuran.")
+        return None
+
+
+def hijriah(tgl, awal_bulan, di_luar_data):
+    """(hari, bulan, nama bulan, tahun, keterangan): versi NU bila tercakup data, selain itu MyQuran."""
+    if awal_bulan:
+        cocok = [b for b in awal_bulan if b["tgl"] <= tgl]
+        if cocok:
+            b = cocok[-1]
+            hari = (tgl - b["tgl"]).days + 1
+            if b is not awal_bulan[-1] or hari <= 30:
+                return hari, b["bulan"], b["nama"], b["tahun"], KET_IKHBAR if b["status"] == "ikhbar" else KET_PERKIRAAN
+        di_luar_data.append(tgl)
+    h_hari, h_bulan, h_nama, h_tahun = ambil_hijriah(tgl)
+    time.sleep(0.2)
+    return h_hari, h_bulan, h_nama, h_tahun, KET_MYQURAN
 
 
 def ambil_libur(tahun):
@@ -114,6 +158,8 @@ def main():
     hari_ini = datetime.utcnow() + timedelta(hours=7)
     bulan = list(daftar_bulan(hari_ini.date().replace(day=1)))
     acara = []
+    awal_bulan = muat_awal_bulan()
+    di_luar_data = []
 
     libur = {}
     for th in sorted({th for th, _ in bulan}):
@@ -130,10 +176,8 @@ def main():
                 ikon = "🕌" if notif else "🕰️"
                 acara += acara_waktu(f"{tgl_str}-{kunci}", f"{ikon} {nama}", mulai, notif)
 
-            h_hari, h_bulan, h_nama, h_tahun = ambil_hijriah(tgl)
-            time.sleep(0.2)
-            acara += acara_seharian(f"{tgl_str}-hijriah", f"📅 {h_hari} {h_nama} {h_tahun} H", tgl,
-                                    "Tanggal Hijriah hasil hisab (perkiraan).")
+            h_hari, h_bulan, h_nama, h_tahun, h_ket = hijriah(tgl, awal_bulan, di_luar_data)
+            acara += acara_seharian(f"{tgl_str}-hijriah", f"📅 {h_hari} {h_nama} {h_tahun} H", tgl, h_ket)
 
             puasa = puasa_sunnah(tgl, h_hari, h_bulan)
             if puasa:
@@ -146,6 +190,10 @@ def main():
             for i, item in enumerate(libur.get(tgl_str, [])):
                 ikon = "🏖️ Cuti Bersama" if item["type"] == "Cuti Bersama" else "🇮🇩 Libur"
                 acara += acara_seharian(f"{tgl_str}-libur{i}", f"{ikon}: {item['name']}", tgl)
+
+    if awal_bulan and di_luar_data:
+        peringatan.append(f"{len(di_luar_data)} hari ({di_luar_data[0]} s.d. {di_luar_data[-1]}) di luar "
+                          "data/awal-bulan-nu.json; tanggal Hijriah memakai MyQuran. Tambahkan baris bulan berikutnya.")
 
     isi = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//alifinizaar//kalender-ibadah//ID",
            "CALSCALE:GREGORIAN", "METHOD:PUBLISH", "X-WR-CALNAME:Kalender Ibadah",
