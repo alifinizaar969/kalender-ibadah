@@ -1,0 +1,17 @@
+{
+  "keterangan": "Awal bulan Hijriah versi NU (LF PBNU). Satu baris per bulan. status 'ikhbar' = sudah diumumkan LF PBNU; 'perkiraan' = hisab, koreksi baris itu setelah ikhbar terbit. Tanggal 'awal' = siang hari tanggal 1 (malamnya sudah masuk sejak Magrib sebelumnya).",
+  "bulan": [
+    {"tahun": 1448, "bulan": 1,  "nama": "Muharram",        "awal": "2026-06-17", "status": "ikhbar",    "sumber": "LF PBNU No. 146/PB.08/A.II.11.13/13/06/2026 (istikmal)"},
+    {"tahun": 1448, "bulan": 2,  "nama": "Safar",           "awal": "2026-07-16", "status": "ikhbar",    "sumber": "LF PBNU Pengumuman No. 038/LF-PBNU/VII/2026 (rukyah)"},
+    {"tahun": 1448, "bulan": 3,  "nama": "Rabiul Awal",     "awal": "2026-08-14", "status": "ikhbar",    "sumber": "LF PBNU (nomor ikhbar belum ditemukan; tanggal sesuai ikhbar Rabiul Akhir)"},
+    {"tahun": 1448, "bulan": 4,  "nama": "Rabiul Akhir",    "awal": "2026-09-13", "status": "ikhbar",    "sumber": "LF PBNU No. 163/PB.08/A.II.11.13/13/09/2026 (istikmal)"},
+    {"tahun": 1448, "bulan": 5,  "nama": "Jumadal Ula",     "awal": "2026-10-12", "status": "ikhbar",    "sumber": "LF PBNU No. 163/PB.08/A.II.11.13/13/10/2026 (rukyah)"},
+    {"tahun": 1448, "bulan": 6,  "nama": "Jumadal Akhirah", "awal": "2026-11-11", "status": "ikhbar",    "sumber": "LF PBNU (nomor ikhbar belum ditemukan; tanggal sesuai ikhbar Rajab)"},
+    {"tahun": 1448, "bulan": 7,  "nama": "Rajab",           "awal": "2026-12-11", "status": "ikhbar",    "sumber": "LF PBNU (nomor ikhbar belum ditemukan; istikmal, NU Online)"},
+    {"tahun": 1448, "bulan": 8,  "nama": "Sya'ban",         "awal": "2027-01-09", "status": "perkiraan", "sumber": "WINFALAK imkanur rukyat Yogyakarta"},
+    {"tahun": 1448, "bulan": 9,  "nama": "Ramadhan",        "awal": "2027-02-08", "status": "perkiraan", "sumber": "WINFALAK imkanur rukyat Yogyakarta"},
+    {"tahun": 1448, "bulan": 10, "nama": "Syawwal",         "awal": "2027-03-10", "status": "perkiraan", "sumber": "WINFALAK imkanur rukyat Yogyakarta"},
+    {"tahun": 1448, "bulan": 11, "nama": "Dzulqa'dah",      "awal": "2027-04-09", "status": "perkiraan", "sumber": "WINFALAK imkanur rukyat Yogyakarta"},
+    {"tahun": 1448, "bulan": 12, "nama": "Dzulhijjah",      "awal": "2027-05-08", "status": "perkiraan", "sumber": "WINFALAK imkanur rukyat Yogyakarta"}
+  ]
+}
